@@ -1,0 +1,57 @@
+{% extends 'soporte/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>{{ titulo }}</h1>
+    {% if mostrar_btn_nuevo %}
+    <a href="{% url 'soporte:nuevo_ticket' %}" class="btn btn-primary">Nuevo Ticket</a>
+    {% endif %}
+</div>
+
+{% if tickets %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead>
+            <tr>
+                <th style="border-radius: 12px 0 0 0;">Código</th>
+                <th>Asunto</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Prioridad</th>
+                <th style="border-radius: 0 12px 0 0;">Vencimiento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td style="font-weight: 600;">
+                    <a href="{% url 'soporte:detalle_ticket' ticket.codigo %}"
+                        style="text-decoration: none; color: var(--primary);">
+                        {{ ticket.codigo }}
+                    </a>
+                </td>
+                <td>{{ ticket.titulo }}</td>
+                <td><span style="color: var(--text-muted); font-size: 0.8rem;">{{ ticket.categoria.nombre }}</span></td>
+                <td>
+                    <span class="badge bg-{{ ticket.estado|lower }}">
+                        {{ ticket.get_estado_display }}
+                    </span>
+                </td>
+                <td
+                    class="{% if ticket.prioridad == 'ALTA' %}prio-alta{% elif ticket.prioridad == 'CRITICA' %}prio-critica{% endif %}">
+                    {{ ticket.get_prioridad_display }}
+                </td>
+                <td style="color: var(--text-muted); font-variant-numeric: tabular-nums;">
+                    {{ ticket.vencimiento_sla|date:"d M, H:i" }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 4rem;">
+    <p style="color: var(--text-muted);">No hay tickets registrados en esta sección.</p>
+</div>
+{% endif %}
+{% endblock %}

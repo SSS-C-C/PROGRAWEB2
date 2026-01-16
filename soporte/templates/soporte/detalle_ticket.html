@@ -1,0 +1,110 @@
+{% extends 'soporte/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+    <div>
+        <h1 style="margin-bottom: 0.5rem;">Ticket #{{ ticket.codigo }}</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Registrado el {{ ticket.creado_en|date:"d M Y, H:i" }}
+        </p>
+    </div>
+    <span class="badge bg-{{ ticket.estado|lower }}" style="font-size: 1rem; padding: 8px 20px;">
+        {{ ticket.get_estado_display }}
+    </span>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 300px; gap: 2rem;">
+    <!-- Main Content -->
+    <div>
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--primary);">
+            <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">{{ ticket.titulo }}</h2>
+            <p style="color: var(--text-main); white-space: pre-wrap;">{{ ticket.descripcion }}</p>
+        </div>
+
+        <h2>Cronología de Resolución</h2>
+        <div class="chat-container">
+            {% if not interacciones %}
+            <div class="card" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                Aún no hay mensajes en esta conversación.
+            </div>
+            {% endif %}
+
+            {% for msg in interacciones %}
+            <div class="msg-bubble msg-{{ msg.autor_tipo }}">
+                <strong style="display: block; font-size: 0.75rem; margin-bottom: 4px; opacity: 0.9;">
+                    {% if msg.autor_tipo == 'CLIENTE' %}
+                    {{ ticket.cliente.contacto_nombre }} (Cliente)
+                    {% else %}
+                    Agente de Soporte
+                    {% endif %}
+                </strong>
+                {{ msg.mensaje }}
+                <span class="msg-meta">{{ msg.creado_en|date:"H:i" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if ticket.estado != 'CERRADO' %}
+        <div class="card">
+            <h3>Nueva Respuesta</h3>
+            <form method="post" style="margin-top: 1rem;">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ form.mensaje }}
+                </div>
+
+                {% if es_soporte %}
+                <div class="form-group" style="max-width: 250px;">
+                    <label>Actualizar Estado:</label>
+                    {{ form.nuevo_estado }}
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="card" style="background: #f8fafc; text-align: center;">
+            <p style="color: var(--text-muted);">Esta incidencia se encuentra <strong>Cerrada</strong>.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar Info -->
+    <div>
+        <div class="card">
+            <h3 style="font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 1rem;">
+                Detalles</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label>Prioridad</label>
+                <span
+                    class="{% if ticket.prioridad == 'ALTA' %}prio-alta{% elif ticket.prioridad == 'CRITICA' %}prio-critica{% endif %}"
+                    style="font-size: 1.1rem;">
+                    {{ ticket.get_prioridad_display }}
+                </span>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label>Categoría</label>
+                <div style="font-weight: 600;">{{ ticket.categoria.nombre }}</div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label>Vencimiento SLA</label>
+                <div class="sla-label {% if ticket.sla_vencido %}vencido{% endif %}">
+                    {{ ticket.vencimiento_sla|date:"d/m/Y H:i" }}
+                    {% if ticket.sla_vencido %}<br><strong>¡VENCIDO!</strong>{% endif %}
+                </div>
+            </div>
+
+            {% if ticket.asignado_a %}
+            <div>
+                <label>Responsable</label>
+                <div style="font-weight: 500;">{{ ticket.asignado_a.get_full_name|default:ticket.asignado_a.username }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

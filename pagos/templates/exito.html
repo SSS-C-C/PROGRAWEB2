@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Exitoso</title>
+    <style>
+        :root {
+            --success: #10b981;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .icon {
+            background-color: #d1fae5;
+            color: var(--success);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 40px;
+        }
+
+        h1 {
+            color: var(--text);
+            margin: 0 0 16px;
+            font-size: 24px;
+        }
+
+        p {
+            color: var(--text-light);
+            margin: 0 0 32px;
+            line-height: 1.5;
+        }
+
+        .detail-box {
+            background-color: #f9fafb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            color: var(--text-light);
+        }
+
+        .value {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--text);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="icon">✓</div>
+        <h1>¡Pago Realizado!</h1>
+        <p>Tu transacción ha sido procesada exitosamente y registrada en nuestro sistema.</p>
+
+        {% if pago %}
+        <div class="detail-box">
+            <div class="detail-row">
+                <span class="label">Titular</span>
+                <span class="value">{{ pago.titular }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Monto</span>
+                <span class="value">${{ pago.monto }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Tarjeta</span>
+                <span class="value">**** {{ pago.ultimos_digitos }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <a href="/" class="btn">Volver al Inicio</a>
+    </div>
+</body>
+
+</html>
